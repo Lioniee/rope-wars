@@ -1,0 +1,555 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Lilita One';
+  src: url('./fonts/lilita-one.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-orange: #f28c28;
+  --color-teal: #1f9e9a;
+  --color-cream: #fff4dc;
+  --color-navy: #1b2a49;
+  --font-chunky: 'Lilita One', 'Arial Rounded MT Bold', ui-rounded, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-cream);
+  color: var(--color-navy);
+  font-family: var(--font-chunky);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Chunky cartoon button: thick navy outline + hard drop shadow that squashes on press. */
+.chunky {
+  border: 4px solid var(--color-navy);
+  border-radius: 1.25rem;
+  box-shadow: 0 6px 0 var(--color-navy);
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
+  cursor: pointer;
+}
+.chunky:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--color-navy);
+}
+.chunky:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Thick navy outline on display text. */
+.outlined {
+  -webkit-text-stroke: 2px var(--color-navy);
+  paint-order: stroke fill;
+}
+
+/* Step 2: round animations */
+@keyframes bump {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.04) rotate(-1.5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.bump { animation: bump 0.18s ease-out; }
+
+@keyframes pop-up {
+  0% { transform: scale(0.6); opacity: 0; }
+  25% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1) translateY(-8px); opacity: 0; }
+}
+.pop-up { animation: pop-up 0.6s ease-out forwards; }
+
+@keyframes power-in {
+  0% { transform: scale(0.3); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.power-in { animation: power-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+
+/* Step 3: braided rope texture */
+.rope {
+  background: repeating-linear-gradient(115deg, #d9a35a 0 7px, #b07a3a 7px 14px);
+}
+
+/* Step 3: tug-of-war arena */
+.arena {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(#fff9ea, #fff4dc);
+}
+.ground {
+  background: repeating-linear-gradient(90deg, #e9d3a6 0 18px, #e2c993 18px 36px);
+}
+.puller {
+  --dir: 1;
+  position: absolute;
+  bottom: 9%;
+  transform-origin: 50% 100%;
+}
+.puller[data-side='B'] {
+  --dir: -1;
+}
+.you-tag {
+  position: absolute;
+  top: -14%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-navy);
+  color: var(--color-cream);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+/* --dir is 1 for the left team, -1 for the right team, so "lean back" is away from the rope. */
+@keyframes heave {
+  0% { transform: rotate(0deg) translateX(0); }
+  30% { transform: rotate(calc(var(--dir) * -9deg)) translateX(calc(var(--dir) * -5%)); }
+  100% { transform: rotate(0deg) translateX(0); }
+}
+@keyframes strong {
+  0% { transform: rotate(0deg) translateX(0); }
+  25% { transform: rotate(calc(var(--dir) * -16deg)) translateX(calc(var(--dir) * -10%)) scale(1.04); }
+  100% { transform: rotate(0deg) translateX(0); }
+}
+@keyframes stumble {
+  0% { transform: rotate(0deg) translateX(0); }
+  25% { transform: rotate(calc(var(--dir) * 12deg)) translateX(calc(var(--dir) * 8%)); }
+  55% { transform: rotate(calc(var(--dir) * 4deg)) translateX(calc(var(--dir) * 3%)); }
+  100% { transform: rotate(0deg) translateX(0); }
+}
+.pose-heave { animation: heave 0.32s ease-out; }
+.pose-strong { animation: strong 0.38s ease-out; }
+.pose-stumble { animation: stumble 0.45s ease-out; }
+
+/* Step 3b: wrestling arena built on public/art/arena_bg.jpg + stage_lights.png */
+.round-bg {
+  background: radial-gradient(ellipse at 50% 20%, #24345c 0%, #0d1530 60%, #070b1a 100%);
+  color: var(--color-cream);
+}
+.stage {
+  aspect-ratio: 4 / 5;
+  background: #0d1530;
+  box-shadow: 0 0 0 3px #0d1530, 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.stage img {
+  pointer-events: none;
+  user-select: none;
+}
+.stage-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  z-index: 20;
+  animation: lights-sway 3.2s ease-in-out infinite alternate;
+}
+@keyframes lights-sway {
+  0% { opacity: 0.4; filter: hue-rotate(0deg); }
+  50% { opacity: 0.7; }
+  100% { opacity: 0.5; filter: brightness(1.15); }
+}
+.stage-flash { animation: lights-flash 0.45s ease-out forwards; }
+@keyframes lights-flash {
+  0% { opacity: 0.6; filter: brightness(1.25); }
+  100% { opacity: 0; }
+}
+.vignette {
+  z-index: 21;
+  background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(5, 8, 20, 0.55) 100%);
+}
+
+/* Fans: two clipped copies of the background (left stands / right stands). */
+.fans {
+  position: absolute;
+  inset: 0;
+}
+.fans {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 13%, #000 20%, #000 44%, transparent 52%);
+  mask-image: linear-gradient(to bottom, transparent 13%, #000 20%, #000 44%, transparent 52%);
+}
+.fans > * {
+  position: absolute;
+  inset: 0;
+}
+.fans-A > * {
+  -webkit-mask-image: linear-gradient(to right, #000 38%, transparent 46%);
+  mask-image: linear-gradient(to right, #000 38%, transparent 46%);
+}
+.fans-B > * {
+  -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 46%);
+  mask-image: linear-gradient(to left, #000 38%, transparent 46%);
+}
+.fans-bob { animation: fans-bob 0.3s ease-out; }
+@keyframes fans-bob {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-0.5%); }
+  100% { transform: translateY(0); }
+}
+.fans-jump { animation: fans-jump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes fans-jump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-1.6%) scale(1.01); }
+  100% { transform: translateY(0) scale(1); }
+}
+.fans-glow {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  animation: fans-glow 0.6s ease-out forwards;
+}
+.fans-A .fans-glow { background: radial-gradient(ellipse at 25% 35%, rgba(242, 140, 40, 0.75), transparent 60%); }
+.fans-B .fans-glow { background: radial-gradient(ellipse at 75% 35%, rgba(31, 158, 154, 0.75), transparent 60%); }
+@keyframes fans-glow {
+  0% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+.cam-flash {
+  position: absolute;
+  width: 1.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.6) 35%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  animation: cam-flash 3s linear infinite;
+  z-index: 3;
+}
+@keyframes cam-flash {
+  0%, 90%, 100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  93% { transform: translate(-50%, -50%) scale(2.4); opacity: 1; }
+  96% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+}
+
+/* LED strip on the apron (y≈88%), split in team colours like the art. */
+.led-pulse {
+  position: absolute;
+  left: 7.5%;
+  right: 7.5%;
+  top: 87.6%;
+  height: 1.3%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffb35c 0 50%, #5ff0e8 50% 100%);
+  mix-blend-mode: screen;
+  box-shadow: 0 0 12px 4px rgba(255, 200, 120, 0.6);
+  animation: led-pulse 0.35s ease-out forwards;
+  z-index: 4;
+}
+@keyframes led-pulse {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.rope-line {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  height: 1.6%;
+  border-radius: 99px;
+  border: 1.5px solid var(--color-navy);
+  z-index: 8;
+}
+.rope-ribbon {
+  position: absolute;
+  left: 50%;
+  width: 2.2%;
+  height: 4.5%;
+  background: #e0242e;
+  border: 1.5px solid var(--color-navy);
+  border-radius: 0 0 3px 3px;
+  transform: translateX(-50%);
+  z-index: 9;
+}
+.foot-shadow {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -3%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(10, 15, 35, 0.45), transparent 70%);
+}
+.puller .foot-shadow {
+  left: 20%;
+  right: 20%;
+  bottom: -2%;
+  height: 6%;
+}
+
+/* Small game-style PULL button */
+.pull-btn {
+  box-shadow: 0 5px 0 #0d1530, 0 0 24px rgba(255, 255, 255, 0.25);
+}
+.hud-pill {
+  border: 3px solid var(--color-navy);
+  border-radius: 999px;
+  padding: 2px 10px;
+  color: #fff;
+  -webkit-text-stroke: 1.5px var(--color-navy);
+  paint-order: stroke fill;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pop-in { animation: pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes pop-in {
+  0% { transform: scale(2.2); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Entrance: power up outside the ring → teams march in → crowd + light show → music */
+.team {
+  position: absolute;
+  inset: 0;
+  transition: transform 1.8s cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+.intro-power .team-A { transform: translateX(-72%); }
+.intro-power .team-B { transform: translateX(72%); }
+.intro-power .is-me,
+.intro-walk .is-me { opacity: 0; }
+.rope-line,
+.rope-ribbon { transition: opacity 0.6s ease-out 0.9s; }
+.intro-power .rope-line,
+.intro-power .rope-ribbon { opacity: 0; transition: none; }
+.intro-walk .walker { animation: walk-bob 0.34s ease-in-out infinite; }
+@keyframes walk-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5%) rotate(3deg); }
+}
+
+.hero {
+  position: absolute;
+  z-index: 15;
+  transition:
+    left 1.8s cubic-bezier(0.45, 0, 0.3, 1),
+    bottom 1.8s cubic-bezier(0.45, 0, 0.3, 1),
+    width 1.8s cubic-bezier(0.45, 0, 0.3, 1);
+}
+.hero-glow {
+  animation: hero-charge 0.5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
+}
+@keyframes hero-charge {
+  0% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor) brightness(1); }
+  100% { transform: scale(1.06) translateY(-2%); filter: drop-shadow(0 0 10px currentColor) drop-shadow(0 0 24px #fff) brightness(1.2); }
+}
+.aura {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: -10%;
+  bottom: -12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, currentColor 0%, transparent 65%);
+  opacity: 0.8;
+  mix-blend-mode: screen;
+  animation: aura 0.6s ease-in-out infinite alternate;
+}
+@keyframes aura {
+  0% { transform: scale(0.85); opacity: 0.55; }
+  100% { transform: scale(1.1); opacity: 0.95; }
+}
+.spark {
+  position: absolute;
+  bottom: 5%;
+  width: 6%;
+  aspect-ratio: 1;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: spark-rise 0.9s ease-out infinite;
+  z-index: 2;
+}
+@keyframes spark-rise {
+  0% { transform: translateY(0) scale(0.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-420%) scale(1.1) rotate(90deg); opacity: 0; }
+}
+
+/* Light show: beams sweep side to side, everything buzzes and strobes */
+.lights-roll {
+  transform-origin: 50% 15%;
+  opacity: 0.75;
+  animation: lights-roll 0.7s ease-in-out infinite alternate;
+}
+.lights-roll-b {
+  animation-direction: alternate-reverse;
+  animation-duration: 0.55s;
+}
+@keyframes lights-roll {
+  0% { transform: rotate(-9deg); }
+  100% { transform: rotate(9deg); }
+}
+.intro-hype .stage-lights:not(.lights-roll) { animation: lights-buzz 0.14s steps(2) infinite; }
+@keyframes lights-buzz {
+  0% { opacity: 0.95; }
+  100% { opacity: 0.45; }
+}
+.strobe {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  background: #fff;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  animation: strobe 0.24s steps(2) infinite;
+}
+@keyframes strobe {
+  0% { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+
+/* Character picked: power-up burst on the start screen card */
+.power-pop { animation: power-pop 0.9s ease-out; }
+@keyframes power-pop {
+  0% { transform: scale(0.6); filter: brightness(2.2) drop-shadow(0 0 0 #f28c28); }
+  35% { transform: scale(1.25); filter: brightness(1.6) drop-shadow(0 0 14px #f28c28); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* End of round: winners celebrate, losers fall apart (--dir: 1 left team, -1 right team) */
+.finale .rope-line,
+.finale .rope-ribbon { opacity: 0; transition: opacity 0.3s; }
+.puller .walker { transform-origin: 50% 96%; }
+.react-cheer { animation: cheer-jump 0.46s ease-in-out infinite alternate; }
+.react-cheer .walker { transform: rotate(calc(var(--dir) * 10deg)); }
+@keyframes cheer-jump {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-16%); }
+}
+/* hands on head, sinking to the knees, head shaking */
+.react-wail { transform: translateY(9%); }
+.react-wail .walker { animation: wail 0.32s ease-in-out infinite alternate; }
+@keyframes wail {
+  0% { transform: rotate(calc(var(--dir) * 20deg)) scaleY(0.86); }
+  100% { transform: rotate(calc(var(--dir) * 30deg)) scaleY(0.86); }
+}
+/* face down on the mat, pounding it */
+.react-pound .walker { transform: rotate(calc(var(--dir) * 88deg)) translateY(-6%); }
+.react-pound { animation: pound 0.26s ease-in-out infinite alternate; }
+@keyframes pound {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3%); }
+}
+/* flat on the back, rolling side to side, exhausted */
+.react-roll { animation: roll-side 1s ease-in-out infinite alternate; }
+.react-roll .walker { animation: roll-wobble 0.5s ease-in-out infinite alternate; }
+@keyframes roll-side {
+  0% { transform: translateX(calc(var(--dir) * -6%)); }
+  100% { transform: translateX(calc(var(--dir) * 12%)); }
+}
+@keyframes roll-wobble {
+  0% { transform: rotate(calc(var(--dir) * -58deg)); }
+  100% { transform: rotate(calc(var(--dir) * -80deg)); }
+}
+.react-bubble {
+  position: absolute;
+  top: -8%;
+  left: 50%;
+  font-size: clamp(14px, 5vw, 24px);
+  transform: translateX(-50%);
+  animation: bubble-float 1.2s ease-in-out infinite alternate;
+  z-index: 3;
+}
+.react-pound .react-bubble,
+.react-roll .react-bubble { top: 52%; }
+@keyframes bubble-float {
+  0% { transform: translate(-50%, 0) scale(1); }
+  100% { transform: translate(-50%, -25%) scale(1.15); }
+}
+.confetti {
+  position: absolute;
+  top: -4%;
+  width: 1.6%;
+  height: 2.6%;
+  border: 1px solid rgba(27, 42, 73, 0.6);
+  animation: confetti-fall 2s linear infinite;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(5200%) rotate(720deg); opacity: 0.7; }
+}
+
+/* Power-ups */
+.powered .team[data-me='true'] .walker { animation: power-glow 0.4s ease-in-out infinite alternate; }
+@keyframes power-glow {
+  0% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd23f); }
+  100% { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px #ffd23f); }
+}
+.power-gele .team[data-me='true'] .walker {
+  animation: power-glow 0.4s ease-in-out infinite alternate, waist-wiggle 0.18s ease-in-out infinite alternate;
+}
+@keyframes waist-wiggle {
+  0% { transform: rotate(-7deg) translateX(-3%); }
+  100% { transform: rotate(7deg) translateX(3%); }
+}
+.power-muscles .team[data-me='true'] .walker { scale: 1.15; transition: scale 0.2s; }
+.power-spark .team[data-me='false'] .walker { animation: stunned 0.12s steps(2) infinite; }
+@keyframes stunned {
+  0% { filter: brightness(1.8) hue-rotate(180deg); transform: translateX(-2%); }
+  100% { filter: brightness(1); transform: translateX(2%); }
+}
+.power-bit {
+  position: absolute;
+  top: 62%;
+  font-size: clamp(14px, 5vw, 26px);
+  animation: power-bit 1.3s ease-out infinite;
+}
+@keyframes power-bit {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-260%) scale(1.2); opacity: 0; }
+}
+.zap {
+  position: absolute;
+  top: 50%;
+  font-size: clamp(18px, 7vw, 34px);
+  animation: zap 0.25s steps(2) infinite;
+}
+@keyframes zap {
+  0% { opacity: 1; transform: scale(1.2) rotate(-8deg); }
+  100% { opacity: 0.2; transform: scale(0.8) rotate(8deg); }
+}
+.shield {
+  position: absolute;
+  top: 48%;
+  width: 44%;
+  height: 30%;
+  border-radius: 50%;
+  border: 3px solid rgba(120, 230, 255, 0.9);
+  background: radial-gradient(ellipse, rgba(120, 230, 255, 0.05) 50%, rgba(120, 230, 255, 0.35) 100%);
+  box-shadow: 0 0 18px rgba(120, 230, 255, 0.8);
+  animation: shield 0.6s ease-in-out infinite alternate;
+}
+@keyframes shield {
+  0% { opacity: 0.6; transform: scale(0.97); }
+  100% { opacity: 1; transform: scale(1.03); }
+}
+.power-btn {
+  border: 4px solid var(--color-navy);
+  background: radial-gradient(circle at 50% 35%, #fff6b0, #ffc93c 55%, #f28c28);
+  box-shadow: 0 0 0 4px #fff, 0 0 26px 8px rgba(255, 210, 63, 0.85);
+  animation: power-btn 0.35s ease-in-out infinite alternate;
+}
+@keyframes power-btn {
+  0% { transform: translateY(-50%) scale(1); }
+  100% { transform: translateY(-50%) scale(1.1); }
+}
+.power-timer {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  clip-path: inset(0 0 0 0);
+  animation: power-timer 2s linear forwards;
+}
+@keyframes power-timer {
+  0% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(100% 0 0 0); }
+}
