@@ -1,10 +1,18 @@
-# Rope Wars 🪢
+<p align="center">
+  <img src="public/art/rope_wars_logo_v2.jpg" alt="Rope Wars" width="560">
+</p>
+
+**A daily two-team tug of war that lives inside a Reddit post.** Built for **Reddit's Game of the Day Hackathon** (Devpost, December 2026).
 
 **Play:** [Rope Wars on Reddit](https://www.reddit.com/r/rope_wars_dev/s/y4sWXmQcbb) · **App page:** [developers.reddit.com/apps/rope-wars](https://developers.reddit.com/apps/rope-wars)
 
-**A daily two-team tug of war that lives inside a Reddit post.**
+<p align="center">
+  <img src="public/art/matchup_jollof_vs_fried_rice_v2.jpg" alt="Jollof vs Fried Rice" width="32%">
+  <img src="public/art/matchup_10_vs_7_v2.jpg" alt="Number 10 vs Number 7" width="32%">
+  <img src="public/art/matchup_phone_vs_robot_v2.jpg" alt="Team Phone vs Team Robot" width="32%">
+</p>
 
-Every day brings a **new matchup**: Jollof vs Fried Rice, Number 10 vs Number 7, Cats vs Dogs, Tea vs Coffee, Strikers vs Goalkeepers, Early Birds vs Night Owls and more. Choose your team, step into the wrestling ring, and pull on the beat. Every player's pulls move **one shared, live rope**, so the whole community decides which side wins the day.
+Every day brings a **new matchup**: Jollof vs Fried Rice, Number 10 vs Number 7, Team Phone vs Team Robot, Cats vs Dogs, Tea vs Coffee, Strikers vs Goalkeepers, Early Birds vs Night Owls and more. Choose your team, step into the wrestling ring, and pull on the beat. Every player's pulls move **one shared, live rope**, so the whole community decides which side wins the day.
 
 ## How to play
 
@@ -36,15 +44,27 @@ Hit **15 beats in a row** and your puller's power-up drops next to the PULL butt
 - A referee who whistles the start and the end, and points at whichever team is winning.
 - After the final whistle, the winners jump and celebrate under confetti while the losers fall apart: crying with hands on head, pounding the mat, or rolling on the floor exhausted.
 
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| Platform | Devvit Web (Reddit's developer platform) |
+| Client | React 19, Tailwind CSS 4, Vite, TypeScript |
+| Server | Hono on Devvit's serverless Node.js |
+| Data | Redis (per-day teams, pulls and power) |
+| Live updates | Devvit Realtime |
+| Audio | Web Audio API |
+
 ## How it works
 
-- **Devvit Web** app: React + Tailwind client, Hono server.
 - **Redis** stores teams, pulls, each player's power and their chosen puller, all per day.
 - **Realtime** broadcasts every rope change, so all viewers see the rope move live.
 - **Beat detection** runs in the browser with the Web Audio API. Taps are judged against the audio clock, with speaker latency compensated.
 - **Anti-cheat:** the server issues a round ID, enforces a minimum round time, checks that the stats are possible, recomputes pull power itself, limits players to 3 pulls a day, and only grants the power-up bonus when the combo really reached 15.
 
 ## Running it
+
+You need **Node.js 24+** and a Reddit developer account (`npm run login`).
 
 ```bash
 npm install
@@ -54,3 +74,5 @@ npm run dev     # playtest on your test subreddit
 Use the subreddit menu action **"Create Rope Wars post"** to add a game post.
 
 All art, characters and sounds are original to this project. There are no external APIs or network calls.
+
+Licensed under BSD-3-Clause (see [LICENSE](LICENSE)).
